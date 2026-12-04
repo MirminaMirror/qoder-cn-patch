@@ -5,23 +5,23 @@
     <vendor url="https://github.com/MirminaMirror/qoder-cn-patch">MirminaMirror</vendor>
     <description><![CDATA[
         <p><b>Qoder CN (Tongyi Lingma) feature restoration and enhancement companion plugin.</b></p>
-        <p>Restores and enhances classic features removed or disabled in the latest Qoder CN releases with zero bytecode modification:</p>
+        <p>Supports both Qoder CN <code>2026.814–2026.1030</code> and <code>2026.1126+</code>/<code>2026.1203+</code> namespaces with zero bytecode modification on IntelliJ IDEA 2023.1+:</p>
         <ul>
-            <li><b>Inline Completion Restoration</b>: Restores classic inline code suggestions and next-line prediction when official NEXT prediction is disabled.</li>
-            <li><b>Manual Completion Shortcut</b>: Triggers inline suggestion on demand via <code>Alt + C</code>.</li>
-            <li><b>Settings Panels Restoration</b>: Fully restores Code Completion and NES (Next Edit Suggestion) configuration panels.</li>
-            <li><b>Context Menu Actions</b>: Restores Optimize, Comment, Testcase generation, and Explain code actions.</li>
-            <li><b>Caret Visual Customization</b>: Highlights and bolds the caret during completion with custom colors, and restores seamlessly.</li>
+            <li><b>Inline Completion Restoration &amp; Debounce</b>: Restores classic inline suggestions and next-line prediction when official NEXT prediction is off, with official <code>TriggerExecutor</code> filtering and configurable typing pause debounce.</li>
+            <li><b>Manual Completion Shortcuts</b>: Trigger inline completion on demand via <code>Alt + C</code>, or pick fixed length levels via <code>Alt + Shift + 1~4</code> (Line / Short / Long / Extra long).</li>
+            <li><b>Manual NEXT Trigger</b>: Trigger NEXT multi-line edit prediction on demand via <code>Alt + Shift + N</code> even when automatic NEXT prediction is turned off.</li>
+            <li><b>Settings &amp; Status Bar Restoration</b>: Restores Code Completion settings (cloud toggle, auto/manual lengths, IDE completion integration, disabled languages), debounce tuning, and the status bar entry.</li>
+            <li><b>Context Menu Actions &amp; Caret Highlight</b>: Restores Optimize, Comment, Testcase generation, Explain code, and selection chat actions, plus customizable completion caret highlight and bold styling.</li>
         </ul>
         <br/>
         <p><b>Qoder CN (通义灵码) 核心功能恢复与增强伴生插件。</b></p>
-        <p>针对 Qoder CN 新版相较于旧版被官方移除或禁用的经典功能，以零侵入伴生方式进行精准恢复与视觉增强：</p>
+        <p>兼容 Qoder CN <code>2026.814–2026.1030</code> 与 <code>2026.1126+</code>/<code>2026.1203+</code> 双版本命名空间，以零字节码侵入方式运行于 IntelliJ IDEA 2023.1+：</p>
         <ul>
-            <li><b>经典行内补全恢复</b>：在官方 NEXT 编码预测关闭时自动兜底介入，恢复打字自动补全与 Tab 连环预测；</li>
-            <li><b>手动触发快捷键</b>：支持 <code>Alt + C</code> 即时唤起行内代码建议；</li>
-            <li><b>全套设置面板恢复</b>：完整恢复「代码补全设置」与「行间建议预测 (NES)」配置面板；</li>
-            <li><b>右键菜单快捷操作</b>：恢复代码优化、注释生成、单元测试生成与解释代码快捷菜单；</li>
-            <li><b>光标视觉高亮定制</b>：代码补全期间支持光标高亮（支持自定义颜色与取色器）及加粗显示，采纳后 100% 还原原生光标。</li>
+            <li><b>经典行内补全恢复与智能防抖</b>：在官方 NEXT 编码预测关闭时自动兜底介入，恢复打字自动补全与 Tab 连环预测，并接入官方 <code>TriggerExecutor</code> 过滤与可配置打字停顿防抖；</li>
+            <li><b>多样化手动触发快捷键</b>：支持 <code>Alt + C</code> 按配置长度触发，以及 <code>Alt + Shift + 1~4</code> 按行级 / 较短 / 较长 / 超长指定长度触发；</li>
+            <li><b>手动召唤 NEXT 预测</b>：支持 <code>Alt + Shift + N</code> 在关闭自动 NEXT 时单次手动触发 NEXT 多行编码预测；</li>
+            <li><b>设置面板与状态栏恢复</b>：恢复「代码补全设置」、防抖停顿控制、光标高亮定制与状态栏快捷入口；</li>
+            <li><b>右键快捷操作与光标视觉定制</b>：恢复代码优化、注释生成、单元测试生成、解释代码与框选对话操作，支持自定义补全光标高亮颜色与加粗且无闪烁精准复原。</li>
         </ul>
     ]]></description>
     
@@ -31,71 +31,109 @@
     <resource-bundle>messages.ConfigurableBundle</resource-bundle>
     
     <extensions defaultExtensionNs="com.intellij">
-        <!-- 补全与 NES 设置面板，挂载在官方 qodercn.settings 设置节点之下 -->
+        <!-- 代码补全设置面板，挂载在官方 qodercn.settings 设置节点之下 -->
         <applicationConfigurable id="com.github.mirminamirror.qoder.cn.patch.configurable.QoderPatchConfigurable"
-                instance="com.github.mirminamirror.qoder.cn.patch.configurable.QoderPatchConfigurable"
-                key="configurableDisplayName"
-                parentId="qodercn.settings" />
+                                 instance="com.github.mirminamirror.qoder.cn.patch.configurable.QoderPatchConfigurable"
+                                 key="configurableDisplayName"
+                                 parentId="qodercn.settings"/>
         
         <!-- 状态栏设置入口（替代官方已删除的 CosyCompletionTitleDisplayAction） -->
         <statusBarWidgetFactory id="QoderPatchStatusBarWidget"
-                implementation="com.github.mirminamirror.qoder.cn.patch.statusbar.QoderPatchStatusBarWidgetFactory" />
+                                implementation="com.github.mirminamirror.qoder.cn.patch.statusbar.QoderPatchStatusBarWidgetFactory"/>
         
-        <notificationGroup displayType="BALLOON" id="qoder.cn.patch" key="notification.group.qoder.cn.patch" />
+        <notificationGroup displayType="BALLOON" id="qoder.cn.patch" key="notification.group.qoder.cn.patch"/>
         
         <!-- 代码补全期间光标变色与复原监听器 -->
         <editorFactoryListener
-                implementation="com.github.mirminamirror.qoder.cn.patch.completion.QoderCaretEditorListener" />
+                implementation="com.github.mirminamirror.qoder.cn.patch.completion.QoderCaretEditorListener"/>
     </extensions>
     
     
     <projectListeners>
         <!-- 官方 NEXT 编码预测关闭时的经典行内补全兜底监听器 -->
         <listener class="com.github.mirminamirror.qoder.cn.patch.completion.QoderClassicCompletionListener"
-                topic="com.intellij.openapi.command.CommandListener" />
+                  topic="com.intellij.openapi.command.CommandListener"/>
     </projectListeners>
     
     <actions>
-        <!-- 手动触发行内补全 Action（Alt + C） -->
+        <!-- 手动触发行内补全 Action（Alt + C 及指定长度 Alt + Shift + 1~4） -->
         <action class="com.github.mirminamirror.qoder.cn.patch.completion.QoderTriggerInlayAction"
                 id="com.github.mirminamirror.qoder.cn.patch.TriggerCompletion">
-            <keyboard-shortcut first-keystroke="alt C" keymap="$default" replace-all="true" />
-            <keyboard-shortcut first-keystroke="alt C" keymap="Mac OS X" replace-all="true" />
-            <keyboard-shortcut first-keystroke="alt C" keymap="Mac OS X 10.5+" replace-all="true" />
+            <keyboard-shortcut first-keystroke="alt C" keymap="$default" replace-all="true"/>
+            <keyboard-shortcut first-keystroke="alt C" keymap="Mac OS X" replace-all="true"/>
+            <keyboard-shortcut first-keystroke="alt C" keymap="Mac OS X 10.5+" replace-all="true"/>
+        </action>
+        <action class="com.github.mirminamirror.qoder.cn.patch.completion.QoderTriggerLineInlayAction"
+                id="com.github.mirminamirror.qoder.cn.patch.TriggerCompletionLine">
+            <keyboard-shortcut first-keystroke="alt shift 1" keymap="$default" replace-all="true"/>
+            <keyboard-shortcut first-keystroke="alt shift 1" keymap="Mac OS X" replace-all="true"/>
+            <keyboard-shortcut first-keystroke="alt shift 1" keymap="Mac OS X 10.5+" replace-all="true"/>
+        </action>
+        <action class="com.github.mirminamirror.qoder.cn.patch.completion.QoderTriggerShortInlayAction"
+                id="com.github.mirminamirror.qoder.cn.patch.TriggerCompletionShort">
+            <keyboard-shortcut first-keystroke="alt shift 2" keymap="$default" replace-all="true"/>
+            <keyboard-shortcut first-keystroke="alt shift 2" keymap="Mac OS X" replace-all="true"/>
+            <keyboard-shortcut first-keystroke="alt shift 2" keymap="Mac OS X 10.5+" replace-all="true"/>
+        </action>
+        <action class="com.github.mirminamirror.qoder.cn.patch.completion.QoderTriggerLongInlayAction"
+                id="com.github.mirminamirror.qoder.cn.patch.TriggerCompletionLong">
+            <keyboard-shortcut first-keystroke="alt shift 3" keymap="$default" replace-all="true"/>
+            <keyboard-shortcut first-keystroke="alt shift 3" keymap="Mac OS X" replace-all="true"/>
+            <keyboard-shortcut first-keystroke="alt shift 3" keymap="Mac OS X 10.5+" replace-all="true"/>
+        </action>
+        <action class="com.github.mirminamirror.qoder.cn.patch.completion.QoderTriggerExtraLongInlayAction"
+                id="com.github.mirminamirror.qoder.cn.patch.TriggerCompletionExtraLong">
+            <keyboard-shortcut first-keystroke="alt shift 4" keymap="$default" replace-all="true"/>
+            <keyboard-shortcut first-keystroke="alt shift 4" keymap="Mac OS X" replace-all="true"/>
+            <keyboard-shortcut first-keystroke="alt shift 4" keymap="Mac OS X 10.5+" replace-all="true"/>
+        </action>
+        <action class="com.github.mirminamirror.qoder.cn.patch.completion.QoderTriggerNextEditAction"
+                id="com.github.mirminamirror.qoder.cn.patch.TriggerNextEdit">
+            <keyboard-shortcut first-keystroke="alt shift N" keymap="$default" replace-all="true"/>
+            <keyboard-shortcut first-keystroke="alt shift N" keymap="Mac OS X" replace-all="true"/>
+            <keyboard-shortcut first-keystroke="alt shift N" keymap="Mac OS X 10.5+" replace-all="true"/>
         </action>
         
         
         <!-- 编辑器右键菜单功能组 -->
         <group id="com.github.mirminamirror.qoder.cn.patch.ContextMenuGroup" popup="true">
+            <group id="com.github.mirminamirror.qoder.cn.patch.TriggerCompletionByLengthGroup" popup="true">
+                <reference ref="com.github.mirminamirror.qoder.cn.patch.TriggerCompletionLine"/>
+                <reference ref="com.github.mirminamirror.qoder.cn.patch.TriggerCompletionShort"/>
+                <reference ref="com.github.mirminamirror.qoder.cn.patch.TriggerCompletionLong"/>
+                <reference ref="com.github.mirminamirror.qoder.cn.patch.TriggerCompletionExtraLong"/>
+            </group>
+            <reference ref="com.github.mirminamirror.qoder.cn.patch.TriggerNextEdit"/>
+            <separator/>
             <action class="com.github.mirminamirror.qoder.cn.patch.actions.OptimizeCodeAction"
                     id="com.github.mirminamirror.qoder.cn.patch.OptimizeCode">
-                <keyboard-shortcut first-keystroke="alt shift O" keymap="$default" replace-all="true" />
-                <keyboard-shortcut first-keystroke="alt shift O" keymap="Mac OS X" replace-all="true" />
-                <keyboard-shortcut first-keystroke="alt shift O" keymap="Mac OS X 10.5+" replace-all="true" />
+                <keyboard-shortcut first-keystroke="alt shift O" keymap="$default" replace-all="true"/>
+                <keyboard-shortcut first-keystroke="alt shift O" keymap="Mac OS X" replace-all="true"/>
+                <keyboard-shortcut first-keystroke="alt shift O" keymap="Mac OS X 10.5+" replace-all="true"/>
             </action>
             <action class="com.github.mirminamirror.qoder.cn.patch.actions.GenerateCommentAction"
                     id="com.github.mirminamirror.qoder.cn.patch.GenerateComment">
-                <keyboard-shortcut first-keystroke="alt shift V" keymap="$default" replace-all="true" />
-                <keyboard-shortcut first-keystroke="alt shift V" keymap="Mac OS X" replace-all="true" />
-                <keyboard-shortcut first-keystroke="alt shift V" keymap="Mac OS X 10.5+" replace-all="true" />
+                <keyboard-shortcut first-keystroke="alt shift V" keymap="$default" replace-all="true"/>
+                <keyboard-shortcut first-keystroke="alt shift V" keymap="Mac OS X" replace-all="true"/>
+                <keyboard-shortcut first-keystroke="alt shift V" keymap="Mac OS X 10.5+" replace-all="true"/>
             </action>
             
             <!-- 框选代码对话按钮（官方类保留但注册被上游注释禁用，此处直调恢复） -->
             <action class="com.github.mirminamirror.qoder.cn.patch.actions.QoderSelectionPopupAction"
-                    id="com.github.mirminamirror.qoder.cn.patch.SelectionChatPopup" />
+                    id="com.github.mirminamirror.qoder.cn.patch.SelectionChatPopup"/>
             <action class="com.github.mirminamirror.qoder.cn.patch.actions.GenerateTestCaseAction"
                     id="com.github.mirminamirror.qoder.cn.patch.GenerateTestCase">
-                <keyboard-shortcut first-keystroke="alt shift U" keymap="$default" replace-all="true" />
-                <keyboard-shortcut first-keystroke="alt shift U" keymap="Mac OS X" replace-all="true" />
-                <keyboard-shortcut first-keystroke="alt shift U" keymap="Mac OS X 10.5+" replace-all="true" />
+                <keyboard-shortcut first-keystroke="alt shift U" keymap="$default" replace-all="true"/>
+                <keyboard-shortcut first-keystroke="alt shift U" keymap="Mac OS X" replace-all="true"/>
+                <keyboard-shortcut first-keystroke="alt shift U" keymap="Mac OS X 10.5+" replace-all="true"/>
             </action>
             <action class="com.github.mirminamirror.qoder.cn.patch.actions.ExplainCodeAction"
                     id="com.github.mirminamirror.qoder.cn.patch.ExplainCode">
-                <keyboard-shortcut first-keystroke="alt shift P" keymap="$default" replace-all="true" />
-                <keyboard-shortcut first-keystroke="alt shift P" keymap="Mac OS X" replace-all="true" />
-                <keyboard-shortcut first-keystroke="alt shift P" keymap="Mac OS X 10.5+" replace-all="true" />
+                <keyboard-shortcut first-keystroke="alt shift P" keymap="$default" replace-all="true"/>
+                <keyboard-shortcut first-keystroke="alt shift P" keymap="Mac OS X" replace-all="true"/>
+                <keyboard-shortcut first-keystroke="alt shift P" keymap="Mac OS X 10.5+" replace-all="true"/>
             </action>
-            <add-to-group anchor="first" group-id="EditorPopupMenu" />
+            <add-to-group anchor="first" group-id="EditorPopupMenu"/>
         </group>
     </actions>
 </idea-plugin>

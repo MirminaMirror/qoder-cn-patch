@@ -1,7 +1,6 @@
 package com.github.mirminamirror.qoder.cn.patch.statusbar
 
-import com.github.mirminamirror.qoder.cn.patch.configurable.QoderPatchConfigurable
-import com.intellij.openapi.options.ShowSettingsUtil
+import com.github.mirminamirror.qoder.cn.patch.configurable.ConfigurableBundle
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.wm.StatusBar
 import com.intellij.openapi.wm.StatusBarWidget
@@ -11,32 +10,35 @@ import java.awt.Component
 import java.awt.event.MouseEvent
 
 /**
- * 状态栏"Qoder Completion"入口 Widget，点击打开补丁的补全与 NES 设置面板。
+ * 状态栏 `Qoder Completion` 快捷设置入口组件。
  *
- * 对应官方 3.3.5 的 `CosyCompletionTitleDisplayAction`（状态栏文字 "Qoder Completion
- * Settings"，点击弹出云端补全快捷设置）；2026.814 将该 Action 连同类一起删除，
- * 本 Widget 提供等价的设置直达入口，目标页为本插件的 [QoderPatchConfigurable]。
+ * 仅在存在活动编辑器上下文时显示；点击后调用 [openSettingsAction] 打开补丁插件设置页。
  *
- * 继承 `EditorBasedWidget`：仅在有可用编辑器上下文时显示，无打开文件时自动隐藏。
+ * @param project 关联的 IntelliJ 工程实例。
+ * @param openSettingsAction 用户点击组件时执行的设置弹窗打开动作。
  */
-class QoderPatchStatusBarWidget(project: Project) :
-  EditorBasedWidget(project), StatusBarWidget.TextPresentation {
+class QoderPatchStatusBarWidget(
+  project: Project,
+  private val openSettingsAction: (Project) -> Unit,
+) : EditorBasedWidget(project), StatusBarWidget.TextPresentation {
   
   override fun getAlignment(): Float = Component.CENTER_ALIGNMENT
   
-  override fun ID(): String = "QoderPatchStatusBarWidget"
+  override fun ID(): String = QoderPatchStatusBarWidgetFactory.WIDGET_ID
   
   override fun getPresentation(): StatusBarWidget.WidgetPresentation = this
   
   override fun getText(): String = "Qoder Completion"
   
-  override fun getTooltipText(): String = "点击打开 Qoder 补全与 NES 设置（qoder-cn-patch）"
+  override fun getTooltipText(): String = ConfigurableBundle.message("statusbar.widget.tooltip")
   
   override fun getClickConsumer(): Consumer<MouseEvent> = Consumer {
-    ShowSettingsUtil.getInstance().showSettingsDialog(project, QoderPatchConfigurable::class.java)
+    if (!project.isDisposed) {
+      openSettingsAction(project)
+    }
   }
   
   override fun install(statusBar: StatusBar) {
-    // 文字型 Widget 无需额外安装逻辑
+    // 纯文本点击式组件无需订阅额外编辑器事件
   }
 }
