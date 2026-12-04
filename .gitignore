@@ -9,5 +9,8 @@ temp/
 
 # Files
 .DS_Store
+local.properties
 *.zip
 *.bak
+hs_err_pid*.log
+replay_pid*.log
