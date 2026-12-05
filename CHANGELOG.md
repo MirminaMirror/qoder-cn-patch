@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-04
+
 ### Added
 
 - **全面兼容官方 Qoder CN 2026.1126+ / 2026.1203+ 与双版本运行时内核**：
@@ -69,7 +71,8 @@
   - 恢复框选代码时光标处的 Qoder 对话快捷按钮；
   - 编辑器右下角状态栏常驻 `Qoder Completion` 入口，点击直达配置面板。
 
-[Unreleased]: https://github.com/MirminaMirror/qoder-cn-patch/compare/1.0.2...HEAD
+[Unreleased]: https://github.com/MirminaMirror/qoder-cn-patch/compare/1.1.0...HEAD
+[1.1.0]: https://github.com/MirminaMirror/qoder-cn-patch/compare/1.0.2...1.1.0
 [1.0.2]: https://github.com/MirminaMirror/qoder-cn-patch/compare/1.0.1...1.0.2
 [1.0.1]: https://github.com/MirminaMirror/qoder-cn-patch/compare/1.0.0...1.0.1
 [1.0.0]: https://github.com/MirminaMirror/qoder-cn-patch/commits/1.0.0
